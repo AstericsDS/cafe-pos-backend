@@ -3,33 +3,15 @@ package handlers
 import (
 	"cafe-pos-backend/models"
 	"net/http"
-	"strconv"
 
+	"cafe-pos-backend/database"
 	"github.com/gin-gonic/gin"
 )
 
-var menus = []models.Menu{
-	{
-		ID:       1,
-		Name:     "Pizza",
-		Price:    139000,
-		Category: "Food",
-	},
-	{
-		ID:       2,
-		Name:     "Smoothie",
-		Price:    27000,
-		Category: "Drink",
-	},
-	{
-		ID:       3,
-		Name:     "French Fries",
-		Price:    21000,
-		Category: "Food",
-	},
-}
-
 func GetMenus(c *gin.Context) {
+	var menus []models.Menu
+	database.DB.Find(&menus)
+
 	c.JSON(http.StatusOK, models.APIResponse{
 		Status:  "ok",
 		Message: "menus retrieved successfully",
@@ -38,29 +20,24 @@ func GetMenus(c *gin.Context) {
 }
 
 func GetMenuByID(c *gin.Context) {
-	id, err := strconv.Atoi(c.Param("id"))
+	var menu models.Menu
+
+	id := c.Param("id")
+
+	err := database.DB.First(&menu, "id = ?", id).Error
+
 	if err != nil {
-		c.JSON(http.StatusBadRequest, models.APIResponse{
+		c.JSON(http.StatusNotFound, models.APIResponse{
 			Status:  "error",
-			Message: "id must be an integer",
+			Message: "menu not found",
 		})
 		return
 	}
 
-	for _, menu := range menus {
-		if menu.ID == id {
-			c.JSON(http.StatusOK, models.APIResponse{
-				Status:  "ok",
-				Message: "menu retrieved successfully",
-				Data:    menu,
-			})
-			return
-		}
-	}
-
-	c.JSON(http.StatusNotFound, models.APIResponse{
-		Status:  "error",
-		Message: "menu not found",
+	c.JSON(http.StatusOK, models.APIResponse{
+		Status:  "ok",
+		Message: "menu retrieved successfully",
+		Data:    menu,
 	})
 }
 
@@ -68,6 +45,7 @@ func CreateMenu(c *gin.Context) {
 	var newMenu models.Menu
 
 	err := c.ShouldBindJSON(&newMenu)
+
 	if err != nil {
 		c.JSON(http.StatusBadRequest, models.APIResponse{
 			Status:  "error",
@@ -76,7 +54,15 @@ func CreateMenu(c *gin.Context) {
 		return
 	}
 
-	menus = append(menus, newMenu)
+	err = database.DB.Create(&newMenu).Error
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.APIResponse{
+			Status:  "error",
+			Message: err.Error(),
+		})
+		return
+	}
 
 	c.JSON(http.StatusCreated, models.APIResponse{
 		Status:  "ok",
@@ -86,11 +72,16 @@ func CreateMenu(c *gin.Context) {
 }
 
 func UpdateMenu(c *gin.Context) {
-	id, err := strconv.Atoi(c.Param("id"))
+	var menu models.Menu
+
+	id := c.Param("id")
+
+	err := database.DB.First(&menu, "id = ?", id).Error
+
 	if err != nil {
-		c.JSON(http.StatusBadRequest, models.APIResponse{
+		c.JSON(http.StatusNotFound, models.APIResponse{
 			Status:  "error",
-			Message: "id must be an integer",
+			Message: "menu not found",
 		})
 		return
 	}
@@ -98,58 +89,57 @@ func UpdateMenu(c *gin.Context) {
 	var updatedMenu models.Menu
 
 	err = c.ShouldBindJSON(&updatedMenu)
+
 	if err != nil {
 		c.JSON(http.StatusBadRequest, models.APIResponse{
 			Status:  "error",
-			Message: err.Error(),
+			Message: "bad request",
 		})
 		return
 	}
 
-	for i, menu := range menus {
-		if menu.ID == id {
-			updatedMenu.ID = id
-			menus[i] = updatedMenu
-			c.JSON(http.StatusOK, models.APIResponse{
-				Status:  "ok",
-				Message: "menu updated successfully",
-				Data:    updatedMenu,
-			})
-			return
-		}
+	err = database.DB.Model(&menu).Updates(updatedMenu).Error
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.APIResponse {
+			Status: "error",
+			Message: err.Error(),
+		})
 	}
 
-	c.JSON(http.StatusNotFound, models.APIResponse{
-		Status:  "error",
-		Message: "menu not found",
+	c.JSON(http.StatusBadRequest, models.APIResponse{
+		Status:  "ok",
+		Message: "menu successfully updated",
+		Data:    updatedMenu,
 	})
 }
 
 func DeleteMenu(c *gin.Context) {
-	id, err := strconv.Atoi(c.Param("id"))
+	var menu models.Menu
+
+	id := c.Param("id")
+
+	err := database.DB.First(&menu, "id = ?", id).Error
+
 	if err != nil {
-		c.JSON(http.StatusBadRequest, models.APIResponse{
+		c.JSON(http.StatusNotFound, models.APIResponse{
 			Status:  "error",
-			Message: "id must be an integer",
+			Message: "menu not found",
 		})
 		return
 	}
 
-	for i, menu := range menus {
-		if menu.ID == id {
-			deletedMenu := menu
-			menus = append(menus[:i], menus[i+1:]...)
-			c.JSON(http.StatusOK, models.APIResponse{
-				Status:  "ok",
-				Message: "menu deleted successfully",
-				Data:    deletedMenu,
-			})
-			return
-		}
+	err = database.DB.Delete(&menu).Error
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, models.APIResponse {
+			Status: "error",
+			Message: err.Error(),
+		})
 	}
 
-	c.JSON(http.StatusNotFound, models.APIResponse{
-		Status:  "error",
-		Message: "menu not found",
+	c.JSON(http.StatusOK, models.APIResponse{
+		Status:  "ok",
+		Message: "menu successfully deleted",
 	})
 }
