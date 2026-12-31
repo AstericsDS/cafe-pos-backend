@@ -88,6 +88,47 @@ func CreateMenu(c *gin.Context) {
 	})
 }
 
+func UpdateMenu(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+
+	if err != nil {
+		c.JSON(http.StatusBadRequest, models.APIResponse {
+			Status: "error",
+			Message: "id harus berupa int",
+		})
+		return
+	}
+
+	var menuBaru models.Menu
+
+	err = c.ShouldBindJSON(&menuBaru)
+
+	if err != nil {
+		c.JSON(http.StatusBadRequest, models.APIResponse {
+			Status: "error",
+			Message: "bad request",
+		})
+		return
+	}
+
+	for i, j := range menus {
+		if j.ID == id {
+			menus[i] = menuBaru
+			c.JSON(http.StatusOK, models.APIResponse {
+				Status: "ok",
+				Message: "menu berhasil diubah",
+				Data: menuBaru,
+			})
+			return
+		}
+	}
+
+	c.JSON(http.StatusNotFound, models.APIResponse {
+		Status: "ok",
+		Message: "menu tidak ditemukan",
+	})
+}
+
 func DeleteMenu(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 

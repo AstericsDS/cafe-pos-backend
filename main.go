@@ -12,6 +12,7 @@ func main() {
 	r.GET("/menus/:id", handlers.GetMenuByID)
 	r.POST("/menus", handlers.CreateMenu)
 	r.DELETE("/menus/:id", handlers.DeleteMenu)
+	r.PATCH("/menus/:id", handlers.UpdateMenu)
 
 	r.Run(":8000")
 }
