@@ -1,14 +1,14 @@
 package models
 
 type Menu struct {
-	ID			int		`json:"id"`
-	Nama		string	`json:"nama"`
-	Harga		int		`json:"harga"`
-	Kategori	string	`json:"kategori"`
+	ID       int    `json:"id"`
+	Name     string `json:"name"`
+	Price    int    `json:"price"`
+	Category string `json:"category"`
 }
 
 type APIResponse struct {
-	Status 		string	`json:"status"`
-	Message 	string	`json:"message"`
-	Data 		any 	`json:"data,omitempty"`
+	Status  string `json:"status"`
+	Message string `json:"message"`
+	Data    any    `json:"data,omitempty"`
 }
