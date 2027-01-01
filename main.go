@@ -3,9 +3,14 @@ package main
 import (
 	"cafe-pos-backend/handlers"
 	"github.com/gin-gonic/gin"
+	"cafe-pos-backend/database"
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	godotenv.Load()
+	database.Connect()
+
 	r := gin.Default()
 
 	r.GET("/menus", handlers.GetMenus)
