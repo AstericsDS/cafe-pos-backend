@@ -12,6 +12,12 @@ type Menu struct {
 	Category 	string 	`json:"category" binding:"required"`
 }
 
+type UpdateMenuInput struct {
+	Name     	string 	`json:"name"`
+	Price    	int    	`json:"price"`
+	Category 	string 	`json:"category"`
+}
+
 type APIResponse struct {
 	Status  string `json:"status"`
 	Message string `json:"message"`

@@ -86,7 +86,7 @@ func UpdateMenu(c *gin.Context) {
 		return
 	}
 
-	var updatedMenu models.Menu
+	var updatedMenu models.UpdateMenuInput
 
 	err = c.ShouldBindJSON(&updatedMenu)
 
@@ -105,12 +105,13 @@ func UpdateMenu(c *gin.Context) {
 			Status: "error",
 			Message: err.Error(),
 		})
+		return
 	}
 
-	c.JSON(http.StatusBadRequest, models.APIResponse{
+	c.JSON(http.StatusOK, models.APIResponse{
 		Status:  "ok",
 		Message: "menu successfully updated",
-		Data:    updatedMenu,
+		Data: menu,
 	})
 }
 
