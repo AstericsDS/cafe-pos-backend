@@ -28,9 +28,12 @@ func Connect() {
 		log.Fatal("Failed to connect to MariaDB: ", err)
 	}
 
-	db.AutoMigrate(&models.Menu{})
-	db.AutoMigrate(&models.Order{})
-	db.AutoMigrate(&models.OrderItem{})
+	db.AutoMigrate(
+		&models.Menu{},
+		&models.Order{},
+		&models.OrderItem{},
+		&models.User{},
+	)
 
 	DB = db
 
