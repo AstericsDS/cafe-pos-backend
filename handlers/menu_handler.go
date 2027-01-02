@@ -24,9 +24,7 @@ func GetMenuByID(c *gin.Context) {
 
 	id := c.Param("id")
 
-	err := database.DB.First(&menu, "id = ?", id).Error
-
-	if err != nil {
+	if err := database.DB.First(&menu, "id = ?", id).Error; err != nil {
 		c.JSON(http.StatusNotFound, models.APIResponse{
 			Status:  "error",
 			Message: "menu not found",
@@ -44,9 +42,7 @@ func GetMenuByID(c *gin.Context) {
 func CreateMenu(c *gin.Context) {
 	var newMenu models.Menu
 
-	err := c.ShouldBindJSON(&newMenu)
-
-	if err != nil {
+	if err := c.ShouldBindJSON(&newMenu); err != nil {
 		c.JSON(http.StatusBadRequest, models.APIResponse{
 			Status:  "error",
 			Message: err.Error(),
@@ -54,9 +50,7 @@ func CreateMenu(c *gin.Context) {
 		return
 	}
 
-	err = database.DB.Create(&newMenu).Error
-
-	if err != nil {
+	if err := database.DB.Create(&newMenu).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, models.APIResponse{
 			Status:  "error",
 			Message: err.Error(),
@@ -76,9 +70,7 @@ func UpdateMenu(c *gin.Context) {
 
 	id := c.Param("id")
 
-	err := database.DB.First(&menu, "id = ?", id).Error
-
-	if err != nil {
+	if err := database.DB.First(&menu, "id = ?", id).Error; err != nil {
 		c.JSON(http.StatusNotFound, models.APIResponse{
 			Status:  "error",
 			Message: "menu not found",
@@ -88,21 +80,17 @@ func UpdateMenu(c *gin.Context) {
 
 	var updatedMenu models.UpdateMenuInput
 
-	err = c.ShouldBindJSON(&updatedMenu)
-
-	if err != nil {
+	if err := c.ShouldBindJSON(&updatedMenu); err != nil {
 		c.JSON(http.StatusBadRequest, models.APIResponse{
 			Status:  "error",
-			Message: "bad request",
+			Message: err.Error(),
 		})
 		return
 	}
 
-	err = database.DB.Model(&menu).Updates(updatedMenu).Error
-
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, models.APIResponse {
-			Status: "error",
+	if err := database.DB.Model(&menu).Updates(updatedMenu).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, models.APIResponse{
+			Status:  "error",
 			Message: err.Error(),
 		})
 		return
@@ -111,7 +99,7 @@ func UpdateMenu(c *gin.Context) {
 	c.JSON(http.StatusOK, models.APIResponse{
 		Status:  "ok",
 		Message: "menu successfully updated",
-		Data: menu,
+		Data:    menu,
 	})
 }
 
@@ -120,9 +108,7 @@ func DeleteMenu(c *gin.Context) {
 
 	id := c.Param("id")
 
-	err := database.DB.First(&menu, "id = ?", id).Error
-
-	if err != nil {
+	if err := database.DB.First(&menu, "id = ?", id).Error; err != nil {
 		c.JSON(http.StatusNotFound, models.APIResponse{
 			Status:  "error",
 			Message: "menu not found",
@@ -130,13 +116,12 @@ func DeleteMenu(c *gin.Context) {
 		return
 	}
 
-	err = database.DB.Delete(&menu).Error
-
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, models.APIResponse {
-			Status: "error",
+	if err := database.DB.Delete(&menu).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, models.APIResponse{
+			Status:  "error",
 			Message: err.Error(),
 		})
+		return
 	}
 
 	c.JSON(http.StatusOK, models.APIResponse{

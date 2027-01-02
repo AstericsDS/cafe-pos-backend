@@ -29,6 +29,8 @@ func Connect() {
 	}
 
 	db.AutoMigrate(&models.Menu{})
+	db.AutoMigrate(&models.Order{})
+	db.AutoMigrate(&models.OrderItem{})
 
 	DB = db
 
